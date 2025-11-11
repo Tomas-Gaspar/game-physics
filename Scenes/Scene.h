@@ -1,5 +1,7 @@
 #pragma once
 #include "Renderer.h"
+#include "Point.h"
+#include "Spring.h"
 
 /// @brief Scene base class. **Run `cmake . -B build` after adding new files to the scenes folder**
 ///
@@ -24,4 +26,6 @@ public:
     /// @brief Define the GUI for the scene. Gets called every frame after onDraw.
     virtual void onGUI() {};
     virtual ~Scene() = default;
+
+    void integrateMidpoint(std::vector<Point*>& points, std::vector<Spring*>& springs, float dt);
 };

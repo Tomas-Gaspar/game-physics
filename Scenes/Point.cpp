@@ -39,11 +39,3 @@ void Point::integrateEuler(float dt) {
     velocity += getAcceleration() * dt;
     position += velocity * dt;
 }
-
-void Point::integrateMidpoint(float dt) {
-    glm::vec3 midPosition = position + velocity * (dt / 2.0f);
-    glm::vec3 midVelocity = velocity + getAcceleration() * (dt / 2.0f);
-
-    position += midVelocity * dt;
-    velocity += 0; // TODO - will  be affected by forces
-}

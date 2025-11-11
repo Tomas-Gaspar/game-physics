@@ -26,5 +26,4 @@ public:
     void clearForce();
 
     void integrateEuler(float dt);
-    void integrateMidpoint(float dt);
 };
