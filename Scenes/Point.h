@@ -23,6 +23,7 @@ public:
     void setPosition(glm::vec3 position);
     void setVelocity(glm::vec3 velocity);
     void setForce(glm::vec3 force);
+    void clearForce();
 
     void integrateEuler(float dt);
     void integrateMidpoint(float dt);

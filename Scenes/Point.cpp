@@ -31,6 +31,10 @@ void Point::setForce(glm::vec3 force) {
     this->force = force;
 }
 
+void Point::clearForce() {
+    this->force = glm::vec3(0);
+}
+
 void Point::integrateEuler(float dt) {
     velocity += getAcceleration() * dt;
     position += velocity * dt;
