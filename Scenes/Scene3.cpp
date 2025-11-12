@@ -10,16 +10,17 @@ void Scene3::init()
 {
     p0 = Point(glm::vec3(0, 0, 0), glm::vec3(-1, 0, 0), glm::vec3(0), 10.0f);
     p1 = Point(glm::vec3(0, 2, 0), glm::vec3(1, 0, 0), glm::vec3(0), 10.0f);
-
-    spring = std::make_unique<Spring>(&p0, &p1, 40.0f, 1.0f);
 }
 
 void Scene3::simulateStep()
 {
-    std::vector<Point*> pts = { &p0, &p1 };
-    std::vector<Spring*> springs = { spring.get() };
+    std::vector<Point> pts = { p0, p1 };
+    std::vector<Spring> springs = { Spring(&pts[0], &pts[1], 40.0f, 1.0f) };
 
     integrateMidpoint(pts, springs, timestep);
+
+    p0 = pts[0];
+    p1 = pts[1];
 }
 
 void Scene3::onDraw(Renderer &renderer)

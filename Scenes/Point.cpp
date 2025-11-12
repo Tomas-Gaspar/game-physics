@@ -32,7 +32,11 @@ void Point::setForce(glm::vec3 force) {
 }
 
 void Point::clearForce() {
-    this->force = glm::vec3(0);
+    force = glm::vec3(0, 0, gravityEnabled * -9.81 * mass);
+}
+
+void Point::enableGravity() {
+    gravityEnabled = true;
 }
 
 void Point::integrateEuler(float dt) {

@@ -18,8 +18,8 @@ void Scene1::init()
     std::cout << std::endl;
 
     std::cout << "After 0.1s using Midpoint Method:" << std::endl;
-    std::vector<Point*> points = { &p0_midpoint, &p1_midpoint };
-    std::vector<Spring*> springs = { &spring_midpoint };
+    std::vector<Point> points = { p0_midpoint, p1_midpoint };
+    std::vector<Spring> springs = { spring_midpoint };
     integrateMidpoint(points, springs, 0.1f);
 
     printPoint(p0_midpoint, "0");

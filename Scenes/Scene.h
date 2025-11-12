@@ -27,5 +27,5 @@ public:
     virtual void onGUI() {};
     virtual ~Scene() = default;
 
-    void integrateMidpoint(std::vector<Point*>& points, std::vector<Spring*>& springs, float dt);
+    void integrateMidpoint(std::vector<Point>& points, std::vector<Spring>& springs, float dt);
 };

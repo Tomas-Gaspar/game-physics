@@ -16,5 +16,4 @@ private:
     float timestep = 0.005f;
 
     Point p0, p1;
-    std::unique_ptr<Spring> spring;
 };

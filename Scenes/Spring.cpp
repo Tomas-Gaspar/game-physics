@@ -12,3 +12,11 @@ void Spring::apply() {
     point1->setForce(point1->getForce() + force);
     point2->setForce(point2->getForce() - force);
 }
+
+Point* Spring::getPoint1() const {
+    return point1;
+}
+
+Point* Spring::getPoint2() const {
+    return point2;
+}
