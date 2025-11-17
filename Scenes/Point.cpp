@@ -40,6 +40,6 @@ void Point::enableGravity() {
 }
 
 void Point::integrateEuler(float dt) {
-    velocity += getAcceleration() * dt;
     position += velocity * dt;
+    velocity += getAcceleration() * dt;
 }
