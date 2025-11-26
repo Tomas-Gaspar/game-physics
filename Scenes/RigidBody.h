@@ -5,7 +5,7 @@
 
 struct Force
 {
-    glm::vec3 force;
+    glm::vec3 intensity;
     glm::vec3 applicationPoint;
 };
 
@@ -20,15 +20,21 @@ private:
     glm::mat3 inverseInertia;
 
     float mass;
-public:
-    RigidBody(glm::vec3 position, glm::vec3 velocity, glm::vec3 rotation, 
-        glm::vec3 angularMomentum, float mass, glm::mat3 inertia);
 
-    void applyForces(std::vector<Force> forces, float dt);
+    glm::vec3 force = glm::vec3(0);
+    glm::vec3 torque = glm::vec3(0);
+public:
+    RigidBody(glm::vec3 position = glm::vec3(0), glm::vec3 velocity = glm::vec3(0), glm::vec3 rotation = glm::vec3(0), 
+        glm::vec3 angularMomentum = glm::vec3(0), float mass = 1.0f, glm::mat3 inertia = glm::mat3(0));
+
+    void applyForce(Force force);
+    void clearForces();
+    void integrate(float dt);
 
     glm::vec3 getPosition() const;
     glm::vec3 getVelocity() const;
-    glm::vec3 getRotation() const;
+    glm::quat getRotation() const;
+    glm::vec3 getEulerRotation() const;
     glm::vec3 getAngularVelocity() const;
 
     glm::vec3 getWorldPosition(glm::vec3 localPoint) const;

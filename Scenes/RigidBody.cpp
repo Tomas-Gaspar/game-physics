@@ -11,17 +11,20 @@ RigidBody::RigidBody(glm::vec3 position, glm::vec3 velocity, glm::vec3 rotation,
     angularVelocity = inverseInertia * angularMomentum;
 }
 
-void RigidBody::applyForces(std::vector<Force> forces, float dt)
+void RigidBody::applyForce(Force force)
 {
-    glm::vec3 force(0.0f);
-    glm::vec3 torque(0.0f);
+    this->force += force.intensity;
+    this->torque += glm::cross(force.applicationPoint - position, force.intensity);
+}
 
-    for (const Force& f : forces)
-    {
-        force += f.force;
-        torque += glm::cross(f.applicationPoint - position, f.force);
-    }
+void RigidBody::clearForces()
+{
+    force = glm::vec3(0);
+    torque = glm::vec3(0);
+}
 
+void RigidBody::integrate(float dt)
+{
     position += velocity * dt;
     velocity += (force / mass) * dt;
 
@@ -46,7 +49,12 @@ glm::vec3 RigidBody::getVelocity() const
     return velocity;
 }
 
-glm::vec3 RigidBody::getRotation() const
+glm::quat RigidBody::getRotation() const
+{
+    return rotation;
+}
+
+glm::vec3 RigidBody::getEulerRotation() const
 {
     return glm::eulerAngles(rotation);
 }
