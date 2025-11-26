@@ -7,7 +7,7 @@
 
 void Scene1::init()
 {
-    RigidBody body(glm::vec3(0), glm::vec3(0), glm::vec3(0, 0, glm::radians(90.0f)),
+    RigidBody body(glm::vec3(0), glm::vec3(0, 0, glm::radians(90.0f)), glm::vec3(1, 0.6, 0.5), glm::vec3(0),
                    glm::vec3(0), 2.0f, Inertia::getInertiaTensor(Inertia::SOLID_CUBOID, 2.0f, glm::vec3(1, 0.6, 0.5)));
 
     body.applyForce({glm::vec3(1, 1, 0), glm::vec3(0.3, 0.5, 0.25)});

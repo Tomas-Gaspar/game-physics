@@ -1,9 +1,9 @@
 #include "RigidBody.h"
 
-RigidBody::RigidBody(glm::vec3 position, glm::vec3 velocity, glm::vec3 rotation, 
-    glm::vec3 angularMomentum, float mass, glm::mat3 inertia)
-    : position(position), velocity(velocity), rotation(glm::quat(rotation)),
-      angularMomentum(angularMomentum), mass(mass)
+RigidBody::RigidBody(glm::vec3 position, glm::vec3 rotation, glm::vec3 scale, 
+    glm::vec3 velocity, glm::vec3 angularMomentum, float mass, glm::mat3 inertia)
+    : position(position), rotation(glm::quat(rotation)), scale(scale), 
+      velocity(velocity), angularMomentum(angularMomentum), mass(mass)
 {
     glm::mat3 rotMat = glm::mat3_cast(this->rotation);
     inverseInertia = rotMat * glm::inverse(inertia) * glm::transpose(rotMat);
@@ -39,14 +39,43 @@ void RigidBody::integrate(float dt)
     angularVelocity = inverseInertia * angularMomentum;
 }
 
+void RigidBody::collideWith(RigidBody &other, CollisionInfo info, float restitution)
+{
+    float velocityAlongNormal = glm::dot(velocity - other.velocity, info.normalWorld);
+
+    if (velocityAlongNormal > 0) return;
+
+    float numerator = -(1.0f + restitution) * velocityAlongNormal;
+
+    glm::vec3 relativeContactPointA = info.collisionPointWorld - position;
+    glm::vec3 angularA = inverseInertia * glm::cross(
+        glm::cross(relativeContactPointA, info.normalWorld),
+        relativeContactPointA
+    );
+
+    glm::vec3 relativeContactPointB = info.collisionPointWorld - other.position;
+    glm::vec3 angularB = other.inverseInertia * glm::cross(
+        glm::cross(relativeContactPointB, info.normalWorld),
+        relativeContactPointB
+    );
+
+    float denominator = (1.0f / mass) + (1.0f / other.mass) + glm::dot(info.normalWorld, angularA + angularB);
+
+    float j = numerator / denominator;
+
+    velocity += j * info.normalWorld / mass;
+    other.velocity -= j * info.normalWorld / other.mass;
+
+    angularMomentum += glm::cross(relativeContactPointA, j * info.normalWorld);
+    other.angularMomentum -= glm::cross(relativeContactPointB, j * info.normalWorld);
+
+    angularVelocity = inverseInertia * angularMomentum;
+    other.angularVelocity = other.inverseInertia * other.angularMomentum;
+}
+
 glm::vec3 RigidBody::getPosition() const
 {
     return position;
-}
-
-glm::vec3 RigidBody::getVelocity() const
-{
-    return velocity;
 }
 
 glm::quat RigidBody::getRotation() const
@@ -54,9 +83,19 @@ glm::quat RigidBody::getRotation() const
     return rotation;
 }
 
+glm::vec3 RigidBody::getScale() const
+{
+    return scale;
+}
+
 glm::vec3 RigidBody::getEulerRotation() const
 {
     return glm::eulerAngles(rotation);
+}
+
+glm::vec3 RigidBody::getVelocity() const
+{
+    return velocity;
 }
 
 glm::vec3 RigidBody::getAngularVelocity() const
@@ -72,4 +111,12 @@ glm::vec3 RigidBody::getWorldPosition(glm::vec3 localPoint) const
 glm::vec3 RigidBody::getWorldVelocity(glm::vec3 localPoint) const
 {
     return velocity + glm::cross(angularVelocity, localPoint);
+}
+
+glm::mat4 RigidBody::getWorldMatrix() const
+{
+    glm::mat4 rotationMat = glm::mat4_cast(rotation);
+    glm::mat4 scaleMat = glm::scale(glm::mat4(1.0f), scale);
+    glm::mat4 translationMat = glm::translate(glm::mat4(1.0f), position);
+    return translationMat * rotationMat * scaleMat;
 }
