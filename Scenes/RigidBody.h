@@ -25,6 +25,8 @@ private:
 
     glm::vec3 force = glm::vec3(0);
     glm::vec3 torque = glm::vec3(0);
+
+    void resolveCollisionWith(RigidBody* other, const CollisionInfo& info, float restitution);
 public:
     RigidBody(glm::vec3 position = glm::vec3(0), glm::vec3 rotation = glm::vec3(0), glm::vec3 scale = glm::vec3(1),
         glm::vec3 velocity = glm::vec3(0), glm::vec3 angularMomentum = glm::vec3(0), float mass = 1.0f, 
@@ -35,6 +37,7 @@ public:
     void clearForces();
     void integrate(float dt);
     void collideWith(RigidBody &other, CollisionInfo info, float restitution = 0.5f);
+    void collideWithStatic(CollisionInfo info, float restitution = 0.5f);
 
     glm::vec3 getPosition() const;
     glm::quat getRotation() const;
@@ -42,8 +45,11 @@ public:
     glm::vec3 getVelocity() const;
     glm::vec3 getEulerRotation() const;
     glm::vec3 getAngularVelocity() const;
+    float getMass() const;
 
     glm::vec3 getWorldPosition(glm::vec3 localPoint) const;
     glm::vec3 getWorldVelocity(glm::vec3 localPoint) const;
     glm::mat4 getWorldMatrix() const;
+
+    void setPosition(const glm::vec3& pos);
 };

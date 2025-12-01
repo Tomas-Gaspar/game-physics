@@ -1,9 +1,7 @@
 #include "Scene3.h"
 #include "Inertia.h"
 #include "src/util/CollisionDetection.h"
-
-#include <iostream>
-#include <glm/gtx/string_cast.hpp>
+#include <imgui.h>
 
 void Scene3::init()
 {
@@ -17,16 +15,8 @@ void Scene3::init()
 
 void Scene3::simulateStep()
 {
-    bodyA.integrate(0.01f);
-    bodyB.integrate(0.01f);
-}
-
-void Scene3::onDraw(Renderer &renderer)
-{
-    renderer.drawWireCube(glm::vec3(0), glm::vec3(5), glm::vec3(1));
-
-    renderer.drawCube(bodyA.getPosition(), bodyA.getRotation(), bodyA.getScale(), glm::vec4(1));
-    renderer.drawCube(bodyB.getPosition(), bodyB.getRotation(), bodyB.getScale(), glm::vec4(1));
+    bodyA.integrate(timestep);
+    bodyB.integrate(timestep);
 
     glm::mat4 worldA = bodyA.getWorldMatrix();
     glm::mat4 worldB = bodyB.getWorldMatrix();
@@ -40,4 +30,17 @@ void Scene3::onDraw(Renderer &renderer)
         else 
             bodyB.collideWith(bodyA, info);
     }
+}
+
+void Scene3::onDraw(Renderer &renderer)
+{
+    renderer.drawWireCube(glm::vec3(0), glm::vec3(5), glm::vec3(1));
+
+    renderer.drawCube(bodyA.getPosition(), bodyA.getRotation(), bodyA.getScale(), glm::vec4(1));
+    renderer.drawCube(bodyB.getPosition(), bodyB.getRotation(), bodyB.getScale(), glm::vec4(1));
+}
+
+void Scene3::onGUI()
+{
+    ImGui::SliderFloat("Timestep", &timestep, 0.001f, 0.1f);
 }
