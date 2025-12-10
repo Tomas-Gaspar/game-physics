@@ -20,6 +20,7 @@ private:
     glm::vec3 angularVelocity;
     glm::vec3 angularMomentum;
     glm::mat3 inverseInertia;
+    glm::mat3 inverseInertiaBodySpace;
 
     float mass;
 

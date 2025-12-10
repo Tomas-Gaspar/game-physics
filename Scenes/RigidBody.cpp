@@ -3,10 +3,11 @@
 RigidBody::RigidBody(glm::vec3 position, glm::vec3 rotation, glm::vec3 scale, 
     glm::vec3 velocity, glm::vec3 angularMomentum, float mass, glm::mat3 inertia)
     : position(position), rotation(glm::quat(rotation)), scale(scale), 
-      velocity(velocity), angularMomentum(angularMomentum), mass(mass)
+      velocity(velocity), angularMomentum(angularMomentum), mass(mass),
+      inverseInertiaBodySpace(glm::inverse(inertia))
 {
     glm::mat3 rotMat = glm::mat3_cast(this->rotation);
-    inverseInertia = rotMat * glm::inverse(inertia) * glm::transpose(rotMat);
+    inverseInertia = rotMat * inverseInertiaBodySpace * glm::transpose(rotMat);
 
     angularVelocity = inverseInertia * angularMomentum;
 }
@@ -34,7 +35,7 @@ void RigidBody::integrate(float dt)
     angularMomentum += torque * dt;
 
     glm::mat3 rotMat = glm::mat3_cast(rotation);
-    inverseInertia = rotMat * inverseInertia * glm::transpose(rotMat);
+    inverseInertia = rotMat * inverseInertiaBodySpace * glm::transpose(rotMat);
 
     angularVelocity = inverseInertia * angularMomentum;
 }
@@ -50,8 +51,8 @@ void RigidBody::resolveCollisionWith(RigidBody* other, const CollisionInfo& info
     float numerator = -(1.0f + restitution) * velocityAlongNormal;
 
     glm::vec3 relativeContactPointA = info.collisionPointWorld - position;
-    glm::vec3 angularA = inverseInertia * glm::cross(
-        glm::cross(relativeContactPointA, info.normalWorld), 
+    glm::vec3 angularA = glm::cross( 
+        inverseInertia * glm::cross(relativeContactPointA, info.normalWorld), 
         relativeContactPointA
     );
 
@@ -62,8 +63,8 @@ void RigidBody::resolveCollisionWith(RigidBody* other, const CollisionInfo& info
     if (other)
     {
         relativeContactPointB = info.collisionPointWorld - other->position;
-        angularB = other->inverseInertia * glm::cross(
-            glm::cross(relativeContactPointB, info.normalWorld), 
+        angularB = glm::cross(
+            other->inverseInertia * glm::cross(relativeContactPointB, info.normalWorld), 
             relativeContactPointB
         );
         denominator += (1.0f / other->mass) + glm::dot(info.normalWorld, angularB);
