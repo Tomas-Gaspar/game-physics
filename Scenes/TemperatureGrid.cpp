@@ -46,3 +46,31 @@ float TemperatureGrid::getTemperature(int i, int j) const
 {
     return temperatures[i + 1][j + 1];
 }
+
+std::vector<float> TemperatureGrid::getImage() const
+{
+    std::vector<float> image;
+    for (size_t i = 1; i < temperatures.size() - 1; i++)
+    {
+        for (size_t j = 1; j < temperatures[i].size() - 1; j++)
+        {
+            image.push_back(temperatures[i][j]);
+        }
+    }
+    return image;
+}
+
+int TemperatureGrid::getWidth() const
+{
+    return temperatures.size() - 2;
+}
+
+int TemperatureGrid::getHeight() const
+{
+    return temperatures[0].size() - 2;
+}
+
+void TemperatureGrid::setDiffusionCoefficient(float diffusionCoefficient)
+{
+    this->diffusionCoefficient = diffusionCoefficient;
+}

@@ -20,4 +20,9 @@ public:
     void explicitEulerStep(float deltaTime);
 
     float getTemperature(int i, int j) const;
+    std::vector<float> getImage() const;
+    int getWidth() const;
+    int getHeight() const;
+
+    void setDiffusionCoefficient(float diffusionCoefficient);
 };
