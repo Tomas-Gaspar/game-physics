@@ -26,4 +26,5 @@ public:
     int getHeight() const;
 
     void setDiffusionCoefficient(float diffusionCoefficient);
+    void setTemperature(int i, int j, float value);
 };

@@ -8,7 +8,7 @@ void Scene2::init()
     {
         for (int j = 0; j < 16; ++j)
         {
-            initialTemperatures[i][j] = static_cast<float>(rand()) / RAND_MAX * 10.0f;
+            initialTemperatures[i][j] = static_cast<float>(rand()) / RAND_MAX;
         }
     }
     TemperatureGrid::applyDirichletBoundary(initialTemperatures, 0.0f);

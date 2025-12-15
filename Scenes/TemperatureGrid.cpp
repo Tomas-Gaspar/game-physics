@@ -1,6 +1,5 @@
 #include "TemperatureGrid.h"
 #include "util/pcgsolver.h"
-#include <iostream>
 
 TemperatureGrid::TemperatureGrid(int m, int n, 
     std::vector<std::vector<float>> initialTemperatures, 
@@ -120,4 +119,9 @@ int TemperatureGrid::getHeight() const
 void TemperatureGrid::setDiffusionCoefficient(float diffusionCoefficient)
 {
     this->diffusionCoefficient = diffusionCoefficient;
+}
+
+void TemperatureGrid::setTemperature(int i, int j, float value)
+{
+    temperatures[i + 1][j + 1] = value;
 }
