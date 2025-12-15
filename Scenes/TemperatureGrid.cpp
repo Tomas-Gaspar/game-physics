@@ -1,4 +1,5 @@
 #include "TemperatureGrid.h"
+#include "util/pcgsolver.h"
 #include <iostream>
 
 TemperatureGrid::TemperatureGrid(int m, int n, 
@@ -40,6 +41,52 @@ void TemperatureGrid::explicitEulerStep(float deltaTime)
     }
 
     temperatures = newTemperatures;
+}
+
+void TemperatureGrid::implicitEulerStep(float deltaTime)
+{
+    SparseMatrix<float> A((temperatures.size() - 2) * (temperatures[0].size() - 2));
+    std::vector<float> b;
+    
+    float lambdaX = diffusionCoefficient * deltaTime / (dx * dx);
+    float lambdaY = diffusionCoefficient * deltaTime / (dy * dy);
+
+    for (size_t i = 1; i < temperatures.size() - 1; i++)
+    {
+        for (size_t j = 1; j < temperatures[i].size() - 1; j++)
+        {
+            size_t row = temperatures[i].size() - 2;
+            size_t idx = (i - 1) * (temperatures[i].size() - 2) + (j - 1);
+
+            A.set_element(idx, idx, 1 + 2 * lambdaX + 2 * lambdaY);
+
+            if (i > 1)
+                A.set_element(idx, idx - row, -lambdaX);
+            if (i < temperatures.size() - 2)
+                A.set_element(idx, idx + row, -lambdaX);
+            if (j > 1) 
+                A.set_element(idx, idx - 1, -lambdaY);
+            if (j < row)
+                A.set_element(idx, idx + 1, -lambdaY);
+
+            b.push_back(temperatures[i][j]);
+        }
+    }
+
+    std::vector<float> x(b.size(), 0.0f);
+    SparsePCGSolver<float> solver;
+    float residual;
+    int iterations;
+    solver.solve(A, b, x, residual, iterations);
+
+    for (size_t i = 1; i < temperatures.size() - 1; i++)
+    {
+        for (size_t j = 1; j < temperatures[i].size() - 1; j++)
+        {
+            int row = (i - 1) * (temperatures[i].size() - 2) + (j - 1);
+            temperatures[i][j] = x[row];
+        }
+    }   
 }
 
 float TemperatureGrid::getTemperature(int i, int j) const

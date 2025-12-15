@@ -18,6 +18,7 @@ public:
     static void applyDirichletBoundary(std::vector<std::vector<float>>& grid, float boundaryValue = 0.0f);
 
     void explicitEulerStep(float deltaTime);
+    void implicitEulerStep(float deltaTime);
 
     float getTemperature(int i, int j) const;
     std::vector<float> getImage() const;
