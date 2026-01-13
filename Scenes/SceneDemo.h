@@ -21,5 +21,5 @@ private:
     } netInfo;
 
     Net net = Net(netInfo.width, netInfo.length, netInfo.spacing);
-    RigidBody sphere;
+    std::vector<RigidBody> spheres;
 };
