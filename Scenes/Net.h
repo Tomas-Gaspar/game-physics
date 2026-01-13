@@ -5,10 +5,10 @@
 #include "Spring.h"
 #include "RigidBody.h"
 
-class Cloth
+class Net
 {
 public:
-    Cloth(int width, int length, float spacing = 0.2f);
+    Net(int width, int length, float spacing = 0.2f);
 
     void draw(Renderer &renderer);
 

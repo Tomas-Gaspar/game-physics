@@ -1,7 +1,7 @@
 #include "Point.h"
 
-Point::Point(glm::vec3 position, glm::vec3 velocity, glm::vec3 force, float mass, float damping) :
-    mass(mass), position(position), velocity(velocity), force(force) , damping(damping) {}
+Point::Point(glm::vec3 position, glm::vec3 velocity, glm::vec3 force, float mass) :
+    mass(mass), position(position), velocity(velocity), force(force) {}
 
 glm::vec3 Point::getPosition() const {
     return position;

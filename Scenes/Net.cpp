@@ -1,6 +1,6 @@
-#include "Cloth.h"
+#include "Net.h"
 
-Cloth::Cloth(int width, int length, float spacing) {
+Net::Net(int width, int length, float spacing) {
     width /= spacing;
     length /= spacing;
 
@@ -14,7 +14,7 @@ Cloth::Cloth(int width, int length, float spacing) {
         startPos.y = -spacing*(width-1)/2.0f;
 
         for (int j = 0; j < width; j++) {
-            points.emplace_back(startPos);
+            points.emplace_back(startPos, glm::vec3(0), glm::vec3(0), 0.01f);
             startPos.y += spacing;
         }
 
@@ -25,22 +25,22 @@ Cloth::Cloth(int width, int length, float spacing) {
     for (int i = 0; i < length; i++) {
         for (int j = 0; j < width; j++) {
             if (j < width - 1) {
-                springs.emplace_back(&points[i*width + j], &points[i*width + (j + 1)], 100.0f, spacing);
+                springs.emplace_back(&points[i*width + j], &points[i*width + (j + 1)], 10.0f, spacing, 0.1f);
             }
             if (i < length - 1) {
-                springs.emplace_back(&points[i*width + j], &points[(i + 1)*width + j], 100.0f, spacing);
+                springs.emplace_back(&points[i*width + j], &points[(i + 1)*width + j], 10.0f, spacing, 0.1f);
             }
         }
     }
 }
 
-void Cloth::draw(Renderer &renderer) {
+void Net::draw(Renderer &renderer) {
     for (const Spring &spring : springs) {
         renderer.drawLine(spring.getPoint1()->getPosition(), spring.getPoint2()->getPosition(), glm::vec3(1));
     }
 }
 
-void Cloth::integrateEuler(float dt) {
+void Net::integrateEuler(float dt) {
     for (Point& point : points) point.clearForce();
     for (Spring& s : springs) s.apply();
     for (size_t i = 0; i < points.size(); i++) {
@@ -52,7 +52,7 @@ void Cloth::integrateEuler(float dt) {
 
 }
 
-void Cloth::integrateMidpoint(float dt) {
+void Net::integrateMidpoint(float dt) {
     std::vector<Point> initial_points;
 
     for (Point& point : points) {
@@ -81,7 +81,7 @@ void Cloth::integrateMidpoint(float dt) {
     }
 }
 
-void Cloth::checkSphereCollision(RigidBody &sphere) {
+void Net::checkSphereCollision(RigidBody &sphere) {
     glm::vec3 spherePos = sphere.getPosition();
     float sphereRadius = sphere.getScale().x;
 

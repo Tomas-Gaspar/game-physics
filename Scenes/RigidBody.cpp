@@ -104,7 +104,7 @@ void RigidBody::collideWithMassPoint(Point& point, CollisionInfo info, float res
 
     resolveCollisionWith(&tempBody, info, restitution);
 
-    point.setVelocity(point.getVelocity() + tempBody.velocity);
+    point.setVelocity(tempBody.velocity);
 }
 
 glm::vec3 RigidBody::getPosition() const

@@ -1,5 +1,5 @@
 #include "Scene.h"
-#include "Cloth.h"
+#include "Net.h"
 #include "RigidBody.h"
 
 class SceneDemo : public Scene
@@ -14,12 +14,12 @@ private:
     float timestep = 0.005f;
     int integrator = 1;
     bool pause = true;
-    struct ClothInfo {
+    struct NetInfo {
         int width = 5;
         int length = 5;
         float spacing = 0.1f;
-    } clothInfo;
+    } netInfo;
 
-    Cloth cloth = Cloth(clothInfo.width, clothInfo.length, clothInfo.spacing);
+    Net net = Net(netInfo.width, netInfo.length, netInfo.spacing);
     RigidBody sphere;
 };

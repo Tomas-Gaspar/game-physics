@@ -11,9 +11,10 @@ private:
 
     float stiffness;
     float restLength;
+    float damping;
 
 public:
-    Spring(Point* point1, Point* point2, float stiffness, float restLength);
+    Spring(Point* point1, Point* point2, float stiffness, float restLength, float damping = 0.0f);
 
     void apply();
     
