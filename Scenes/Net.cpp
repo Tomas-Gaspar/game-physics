@@ -1,4 +1,5 @@
 #include "Net.h"
+#include <glm/gtx/intersect.hpp>
 
 Net::Net(int width, int length, float spacing) {
     width /= spacing;
@@ -6,6 +7,7 @@ Net::Net(int width, int length, float spacing) {
 
     this->width = width;
     this->length = length;
+    this->spacing = spacing;
 
     points.reserve(width * length);
     glm::vec3 startPos(-spacing*(length-1)/2.0f, 0.0f, 0.0f);
@@ -81,27 +83,83 @@ void Net::integrateMidpoint(float dt) {
     }
 }
 
-void Net::checkSphereCollision(RigidBody &sphere) {
-    glm::vec3 spherePos = sphere.getPosition();
-    float sphereRadius = sphere.getScale().x;
+void Net::checkSphereCollisions(std::vector<RigidBody> &spheres) {
+    for (size_t i = 0; i < points.size(); i++) 
+    {
+        if (i > points.size() - width || (i + 1) % width == 0) {
+            continue;
+        }
 
-    for (Point& point : points) {
-        glm::vec3 toPoint = point.getPosition() - spherePos;
-        float dist = glm::length(toPoint);
+        Point& point = points[i];
+        for (RigidBody& sphere : spheres) 
+        {
+            glm::vec3 spherePos = sphere.getPosition();
+            float sphereRadius = sphere.getScale().x;
 
-        if (dist < sphereRadius) {
-            glm::vec3 normal = glm::normalize(toPoint);
-            glm::vec3 coorectedPos = spherePos + normal * sphereRadius;
+            glm::vec3 toPoint = point.getPosition() - spherePos;
+            float dist = glm::length(toPoint);
+    
+            if (dist < sphereRadius) 
+            {   // Point is inside sphere
+                glm::vec3 normal = glm::normalize(toPoint);
+                glm::vec3 coorectedPos = spherePos + normal * sphereRadius;
+    
+                CollisionInfo info = {
+                    true,
+                    coorectedPos,
+                    -normal,
+                    sphereRadius - dist
+                };
+    
+                sphere.collideWithMassPoint(point, info);
+                point.setPosition(coorectedPos);
+            } 
+            if (dist < sphereRadius + spacing) 
+            {   // Near the sphere, check for triangle collisions
+                Point* neighbors[3] = {
+                    &points[i + 1],
+                    &points[i + width],
+                    &points[i + width + 1]
+                };
 
-            CollisionInfo info = {
-                true,
-                coorectedPos,
-                -normal,
-                sphereRadius - dist
-            };
+                for (int tri = 0; tri < 2; tri++) {
+                    glm::vec3 edge1 = neighbors[tri]->getPosition() - point.getPosition();
+                    glm::vec3 edge2 = neighbors[tri + 1]->getPosition() - point.getPosition();
+                    glm::vec3 planeNormal = glm::normalize(glm::cross(edge1, edge2));
+                    glm::vec2 baryPosition;
+                    float distance;
+                    
+                    glm::vec3 toSphere = point.getPosition() - spherePos;
+                    if (glm::dot(planeNormal, toSphere) < 0.0f) {
+                        planeNormal = -planeNormal;
+                    }  
 
-            sphere.collideWithMassPoint(point, info);
-            point.setPosition(coorectedPos);
+                    bool intersect = glm::intersectRayTriangle(spherePos, planeNormal, point.getPosition(), 
+                        neighbors[0]->getPosition(), neighbors[1]->getPosition(), baryPosition, distance);
+    
+                    if (intersect && distance < sphereRadius) {
+                        glm::vec3 intersectionPoint = spherePos + planeNormal * distance;
+    
+                        CollisionInfo info = {
+                            true,
+                            intersectionPoint,
+                            -planeNormal,
+                            sphereRadius - distance
+                        };
+    
+                        sphere.collideWithMassPoint(point, info);
+                        sphere.collideWithMassPoint(*neighbors[tri], info);
+                        sphere.collideWithMassPoint(*neighbors[tri + 1], info);
+
+                        glm::vec3 correction = planeNormal * (sphereRadius - distance);
+                        point.setPosition(point.getPosition() + correction * (1.0f - baryPosition.x - baryPosition.y));
+                        neighbors[tri]->setPosition(neighbors[tri]->getPosition() + correction * baryPosition.x);
+                        neighbors[tri + 1]->setPosition(neighbors[tri + 1]->getPosition() + correction * baryPosition.y);
+                    }
+                }
+
+                
+            }
         }
     }
 }

@@ -15,11 +15,12 @@ public:
     void integrateEuler(float dt);
     void integrateMidpoint(float dt);
 
-    void checkSphereCollision(RigidBody &sphere);
+    void checkSphereCollisions(std::vector<RigidBody> &spheres);
 private:
     std::vector<Point> points;
     std::vector<Spring> springs;
 
     int width;
     int length;
+    float spacing;
 };

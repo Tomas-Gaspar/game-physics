@@ -47,8 +47,8 @@ void SceneDemo::simulateStep() {
                 spheres[j].setPosition(spheres[j].getPosition() + dir * (info.depth + 0.001f));
             }
         }
-        net.checkSphereCollision(spheres[i]);
     }
+    net.checkSphereCollisions(spheres);
 }
 
 void SceneDemo::onDraw(Renderer &renderer) {
