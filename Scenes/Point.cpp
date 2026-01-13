@@ -19,6 +19,10 @@ glm::vec3 Point::getAcceleration() const {
     return force / mass;
 }
 
+float Point::getMass() const {
+    return mass;
+}
+
 void Point::setPosition(glm::vec3 position) {
     this->position = position;
 }

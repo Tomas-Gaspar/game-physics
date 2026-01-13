@@ -1,5 +1,6 @@
 #include "Scene.h"
 #include "Cloth.h"
+#include "RigidBody.h"
 
 class SceneDemo : public Scene
 {
@@ -11,7 +12,7 @@ public:
 
 private:
     float timestep = 0.005f;
-    int integrator = 0;
+    int integrator = 1;
     bool pause = true;
     struct ClothInfo {
         int width = 5;
@@ -19,5 +20,6 @@ private:
         float spacing = 0.1f;
     } clothInfo;
 
-    Cloth cloth = Cloth(20, 20);
+    Cloth cloth = Cloth(clothInfo.width, clothInfo.length, clothInfo.spacing);
+    RigidBody sphere;
 };

@@ -21,6 +21,7 @@ public:
     glm::vec3 getVelocity() const;
     glm::vec3 getForce() const;
     glm::vec3 getAcceleration() const;
+    float getMass() const;
 
     void setPosition(glm::vec3 position);
     void setVelocity(glm::vec3 velocity);

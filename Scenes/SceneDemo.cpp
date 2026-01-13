@@ -1,20 +1,33 @@
 #include "SceneDemo.h"
+#include "Inertia.h"
 #include "imgui.h"
 
 void SceneDemo::init() {
     pause = true;
     cloth = Cloth(clothInfo.width, clothInfo.length, clothInfo.spacing);
+
+    sphere = RigidBody(glm::vec3(0, 0, 4), glm::vec3(0), glm::vec3(0.5),
+        glm::vec3(0), glm::vec3(0), 10.0f, 
+        Inertia::getInertiaTensor(Inertia::SOLID_SPHERE, 10.0f, 0.5f));
 }
 
 void SceneDemo::simulateStep() {
     if (pause) return;
 
-    if (integrator == 0) cloth.integrateEuler(0.01f);
-    else cloth.integrateMidpoint(0.01f);
+    if (integrator == 0) cloth.integrateEuler(timestep);
+    else cloth.integrateMidpoint(timestep);
+
+    sphere.integrate(timestep);
+    sphere.clearForces();
+    sphere.applyForce({glm::vec3(0, 0, -9.81f) * sphere.getMass(), sphere.getPosition()});
+
+    cloth.checkSphereCollision(sphere);
 }
 
 void SceneDemo::onDraw(Renderer &renderer) {
     renderer.drawWireCube(glm::vec3(0), glm::vec3(5), glm::vec3(1));
+
+    renderer.drawSphere(sphere.getPosition(), sphere.getScale().x, glm::vec4(1, 0, 0, 1));
 
     cloth.draw(renderer);
 }

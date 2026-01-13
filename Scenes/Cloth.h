@@ -3,6 +3,7 @@
 #include "Renderer.h"
 #include "Point.h"
 #include "Spring.h"
+#include "RigidBody.h"
 
 class Cloth
 {
@@ -13,7 +14,12 @@ public:
 
     void integrateEuler(float dt);
     void integrateMidpoint(float dt);
+
+    void checkSphereCollision(RigidBody &sphere);
 private:
     std::vector<Point> points;
     std::vector<Spring> springs;
+
+    int width;
+    int length;
 };

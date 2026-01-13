@@ -1,9 +1,11 @@
 #include "Cloth.h"
-#include <iostream>
 
 Cloth::Cloth(int width, int length, float spacing) {
     width /= spacing;
     length /= spacing;
+
+    this->width = width;
+    this->length = length;
 
     points.reserve(width * length);
     glm::vec3 startPos(-spacing*(length-1)/2.0f, 0.0f, 0.0f);
@@ -23,10 +25,10 @@ Cloth::Cloth(int width, int length, float spacing) {
     for (int i = 0; i < length; i++) {
         for (int j = 0; j < width; j++) {
             if (j < width - 1) {
-                springs.emplace_back(&points[i*width + j], &points[i*width + (j + 1)], 1.0f, 0.2f);
+                springs.emplace_back(&points[i*width + j], &points[i*width + (j + 1)], 100.0f, spacing);
             }
             if (i < length - 1) {
-                springs.emplace_back(&points[i*width + j], &points[(i + 1)*width + j], 1.0f, 0.2f);
+                springs.emplace_back(&points[i*width + j], &points[(i + 1)*width + j], 100.0f, spacing);
             }
         }
     }
@@ -41,7 +43,13 @@ void Cloth::draw(Renderer &renderer) {
 void Cloth::integrateEuler(float dt) {
     for (Point& point : points) point.clearForce();
     for (Spring& s : springs) s.apply();
-    for (Point& point : points) point.integrateEuler(dt);
+    for (size_t i = 0; i < points.size(); i++) {
+        if (i < width || i >= points.size() - width || i % width == 0 || (i + 1) % width == 0) {
+            continue;
+        }
+        points[i].integrateEuler(dt);
+    }
+
 }
 
 void Cloth::integrateMidpoint(float dt) {
@@ -54,15 +62,46 @@ void Cloth::integrateMidpoint(float dt) {
 
     for (Spring& s : springs) s.apply();
     
-    for (Point& point : points) {
-        point.integrateEuler(dt / 2.0f);
-        point.clearForce();
+    for (size_t i = 0; i < points.size(); i++) {
+        if (i < width || i >= points.size() - width || i % width == 0 || (i + 1) % width == 0) {
+            continue;
+        }
+        points[i].integrateEuler(dt / 2.0f);
+        points[i].clearForce();
     }
 
     for (Spring& s : springs) s.apply();
     
     for (size_t i = 0; i < points.size(); i++) {
+        if (i < width || i >= points.size() - width || i % width == 0 || (i + 1) % width == 0) {
+            continue;
+        }
         points[i].setPosition(initial_points[i].getPosition() + points[i].getVelocity() * dt);
         points[i].setVelocity(initial_points[i].getVelocity() + points[i].getAcceleration() * dt);
+    }
+}
+
+void Cloth::checkSphereCollision(RigidBody &sphere) {
+    glm::vec3 spherePos = sphere.getPosition();
+    float sphereRadius = sphere.getScale().x;
+
+    for (Point& point : points) {
+        glm::vec3 toPoint = point.getPosition() - spherePos;
+        float dist = glm::length(toPoint);
+
+        if (dist < sphereRadius) {
+            glm::vec3 normal = glm::normalize(toPoint);
+            glm::vec3 coorectedPos = spherePos + normal * sphereRadius;
+
+            CollisionInfo info = {
+                true,
+                coorectedPos,
+                -normal,
+                sphereRadius - dist
+            };
+
+            sphere.collideWithMassPoint(point, info);
+            point.setPosition(coorectedPos);
+        }
     }
 }
