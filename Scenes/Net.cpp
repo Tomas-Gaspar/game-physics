@@ -86,7 +86,7 @@ void Net::integrateMidpoint(float dt) {
 void Net::checkSphereCollisions(std::vector<RigidBody> &spheres) {
     for (size_t i = 0; i < points.size(); i++) 
     {
-        if (i > points.size() - width || (i + 1) % width == 0) {
+        if (i >= points.size() - width || (i + 1) % width == 0) {
             continue;
         }
 
