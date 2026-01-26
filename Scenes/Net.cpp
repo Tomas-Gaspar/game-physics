@@ -124,18 +124,18 @@ void Net::checkSphereCollisions(std::vector<RigidBody> &spheres) {
 
                 for (int tri = 0; tri < 2; tri++) {
                     glm::vec3 edge1 = neighbors[tri]->getPosition() - point.getPosition();
-                    glm::vec3 edge2 = neighbors[tri + 1]->getPosition() - point.getPosition();
+                    glm::vec3 edge2 = neighbors[2]->getPosition() - point.getPosition();
                     glm::vec3 planeNormal = glm::normalize(glm::cross(edge1, edge2));
                     glm::vec2 baryPosition;
                     float distance;
                     
-                    glm::vec3 toSphere = point.getPosition() - spherePos;
-                    if (glm::dot(planeNormal, toSphere) < 0.0f) {
+                    glm::vec3 fromSphere = point.getPosition() - spherePos;
+                    if (glm::dot(planeNormal, fromSphere) < 0.0f) {
                         planeNormal = -planeNormal;
                     }  
 
                     bool intersect = glm::intersectRayTriangle(spherePos, planeNormal, point.getPosition(), 
-                        neighbors[0]->getPosition(), neighbors[1]->getPosition(), baryPosition, distance);
+                        neighbors[tri]->getPosition(), neighbors[2]->getPosition(), baryPosition, distance);
     
                     if (intersect && distance < sphereRadius) {
                         glm::vec3 intersectionPoint = spherePos + planeNormal * distance;
@@ -149,16 +149,14 @@ void Net::checkSphereCollisions(std::vector<RigidBody> &spheres) {
     
                         sphere.collideWithMassPoint(point, info);
                         sphere.collideWithMassPoint(*neighbors[tri], info);
-                        sphere.collideWithMassPoint(*neighbors[tri + 1], info);
+                        sphere.collideWithMassPoint(*neighbors[2], info);
 
                         glm::vec3 correction = planeNormal * (sphereRadius - distance);
                         point.setPosition(point.getPosition() + correction * (1.0f - baryPosition.x - baryPosition.y));
                         neighbors[tri]->setPosition(neighbors[tri]->getPosition() + correction * baryPosition.x);
-                        neighbors[tri + 1]->setPosition(neighbors[tri + 1]->getPosition() + correction * baryPosition.y);
+                        neighbors[2]->setPosition(neighbors[2]->getPosition() + correction * baryPosition.y);
                     }
                 }
-
-                
             }
         }
     }

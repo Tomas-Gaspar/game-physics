@@ -123,9 +123,6 @@ void SceneDemo::onGUI() {
 
     ImGui::SetNextItemWidth(140);
     ImGui::SliderFloat("Radius", &sphereRadius, 0.1f, 2.0f);
-    if (ImGui::IsItemHovered()) {
-        ImGui::SetTooltip("Small spheres may fit through the net!");
-    }
 
     static std::vector<std::string> sphereLabels;
     sphereLabels.clear();
